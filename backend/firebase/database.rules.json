@@ -1,0 +1,77 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "chats": {
+      "$chatId": {
+        // Only chat participants can read room metadata (supports participants array or bounded chatId)
+        ".read": "auth != null && (data.child('participants/0').val() === auth.uid || data.child('participants/1').val() === auth.uid || $chatId.beginsWith(auth.uid + '-') || $chatId.endsWith('-' + auth.uid))",
+
+        // Clients CANNOT modify or forge participants (created strictly by Backend Admin SDK)
+        "participants": {
+          ".write": false
+        },
+
+        // Clients CANNOT alter or tamper with creation timestamps
+        "createdAt": {
+          ".write": false
+        },
+
+        "messages": {
+          // Only participants can read messages
+          ".read": "auth != null && (root.child('chats').child($chatId).child('participants/0').val() === auth.uid || root.child('chats').child($chatId).child('participants/1').val() === auth.uid || $chatId.beginsWith(auth.uid + '-') || $chatId.endsWith('-' + auth.uid))",
+
+          "$messageId": {
+            // Write allowed ONLY IF:
+            // 1. User is authenticated
+            // 2. User is participant (verified via participants array or bounded chatId)
+            // 3. Message does not exist yet (immutable: prevents editing/tampering)
+            // 4. senderId strictly matches the authenticated UID (prevents impersonation)
+            // 5. User is premium OR within the 24-hour match window (server-authoritative now clock)
+            ".write": "auth != null && (root.child('chats').child($chatId).child('participants/0').val() === auth.uid || root.child('chats').child($chatId).child('participants/1').val() === auth.uid || $chatId.beginsWith(auth.uid + '-') || $chatId.endsWith('-' + auth.uid)) && !data.exists() && newData.child('senderId').val() === auth.uid && (auth.token.isPremium === true || root.child('users').child(auth.uid).child('isPremium').val() === true || !root.child('chats').child($chatId).child('createdAt').exists() || now <= root.child('chats').child($chatId).child('createdAt').val() + 86400000)",
+
+            // Schema & Payload Size Validation:
+            // - Mandatory senderId (<= 50 chars) and timestamp (number)
+            // - Optional text bounded to <= 5000 chars (prevents quota exhaustion)
+            // - Optional media / ciphertext URL bounded to <= 2000 chars
+            ".validate": "newData.hasChildren(['senderId', 'timestamp']) && newData.child('senderId').isString() && newData.child('senderId').val().length <= 50 && newData.child('timestamp').isNumber() && (!newData.hasChild('text') || (newData.child('text').isString() && newData.child('text').val().length <= 5000)) && (!newData.hasChild('mediaUrl') || (newData.child('mediaUrl').isString() && newData.child('mediaUrl').val().length <= 2000))"
+          }
+        }
+      }
+    },
+
+    "presence": {
+      // Authenticated users can view connection states
+      ".read": "auth != null",
+
+      "$uid": {
+        // Users can ONLY write to their OWN presence node
+        ".write": "auth != null && auth.uid === $uid",
+
+        // Enforce strict schema: online must be boolean, lastSeen must be number, rejects arbitrary payloads
+        ".validate": "newData.hasChild('online') && newData.child('online').isBoolean() && (!newData.hasChild('lastSeen') || newData.child('lastSeen').isNumber()) && (!newData.hasChild('platform') || (newData.child('platform').isString() && newData.child('platform').val().length <= 20))"
+      }
+    },
+
+    "users": {
+      "$uid": {
+        "isPremium": {
+          // Authenticated users can read premium status
+          ".read": "auth != null",
+
+          // Clients cannot manipulate premium status (Backend Admin SDK only)
+          ".write": false
+        },
+
+        "badges": {
+          // Users can ONLY read their OWN badge counters
+          ".read": "auth != null && auth.uid === $uid",
+
+          // Clients cannot manipulate badges (Backend Admin SDK writes badges)
+          ".write": false
+        }
+      }
+    }
+  }
+}

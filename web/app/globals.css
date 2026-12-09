@@ -1,0 +1,631 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --app-height: 100dvh;
+
+  /* Sunlit Linen — Light Mode Palette */
+  --background: #FBF8F3;
+  --page-bg: #F6F0E6;
+  --foreground: #221814;
+
+  /* Brand Terracotta & Warm Ochre (mapped to legacy semantic tokens for zero-breakage) */
+  --brand-terracotta: #C2410C;
+  --brand-ochre: #F6871F;
+  --brand-clay: #9A3412;
+  --primary-rose: #C2410C;
+  --secondary-coral: #F6871F;
+  --accent-pink: #C2410C;
+
+  --surface: #FFFDF9;
+  --surface-alt: #EFE7DA;
+  --surface-dim: #EFE7DA;
+  --outline: #E2D6C5;
+  --border: #E2D6C5;
+  --separator: #E2D6C5;
+
+  --text-primary: #221814;
+  --text-secondary: #6B5B51;
+  --text-muted: #9A8A7E;
+
+  --icon: #221814;
+  --tab-bar: #FFFDF9;
+  --tab-inactive: #8E7D70;
+  --overlay: rgba(24, 17, 13, 0.56);
+  --glass-header: rgba(246, 240, 230, 0.86);
+
+  --brand-gradient: linear-gradient(135deg, #C2410C 0%, #D97757 55%, #F6871F 100%);
+  --romantic-gradient: linear-gradient(135deg, #7A3E2E 0%, #C2410C 100%);
+  --dark-gradient: linear-gradient(135deg, #221814 0%, #14100E 100%);
+}
+
+html.dark,
+[data-theme="dark"] {
+  /* Nocturnal Espresso — Dark Mode Palette */
+  --background: #14100E;
+  --page-bg: #181310;
+  --foreground: #F5EFE6;
+
+  --brand-terracotta: #FB923C;
+  --brand-ochre: #FBA92A;
+  --brand-clay: #C2410C;
+  --primary-rose: #FB923C;
+  --secondary-coral: #FBA92A;
+  --accent-pink: #F97316;
+
+  --surface: #211A16;
+  --surface-alt: #2C231E;
+  --surface-dim: #2C231E;
+  --outline: #3A2E27;
+  --border: #3A2E27;
+  --separator: #3A2E27;
+
+  --text-primary: #F5EFE6;
+  --text-secondary: #C5B6A6;
+  --text-muted: #8E7D70;
+
+  --icon: #F5EFE6;
+  --tab-bar: #1D1713;
+  --tab-inactive: #8E7D70;
+  --overlay: rgba(12, 9, 7, 0.76);
+  --glass-header: rgba(24, 19, 16, 0.86);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-page-bg: var(--page-bg);
+  --color-foreground: var(--foreground);
+
+  --color-brand-terracotta: var(--brand-terracotta);
+  --color-brand-ochre: var(--brand-ochre);
+  --color-brand-clay: var(--brand-clay);
+  --color-primary-rose: var(--primary-rose);
+  --color-secondary-coral: var(--secondary-coral);
+  --color-accent-pink: var(--accent-pink);
+
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-dim: var(--surface-dim);
+  --color-outline: var(--outline);
+  --color-border: var(--border);
+  --color-separator: var(--separator);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-icon: var(--icon);
+  --color-tab-bar: var(--tab-bar);
+  --color-tab-inactive: var(--tab-inactive);
+  --color-overlay: var(--overlay);
+
+  --background-image-brand-gradient: var(--brand-gradient);
+  --background-image-romantic-gradient: var(--romantic-gradient);
+  --background-image-dark-gradient: var(--dark-gradient);
+
+  --radius-card: 18px;
+  --radius-card-lg: 24px;
+
+  --font-sans: var(--font-amoura-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-amoura-display), Georgia, "Times New Roman", serif;
+  --font-script: var(--font-amoura-display), Georgia, "Times New Roman", serif;
+}
+
+html {
+  overflow-x: hidden;
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  width: 100%;
+  min-height: 100dvh;
+  min-height: var(--app-height, 100dvh);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-amoura-sans), sans-serif;
+  overscroll-behavior-y: none;
+}
+
+select {
+  color-scheme: light;
+}
+
+html.dark select,
+[data-theme="dark"] select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: var(--surface);
+  color: var(--text-primary);
+}
+
+html.app-viewport-locked,
+body.app-viewport-locked {
+  height: var(--app-height, 100dvh);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html.legal-page,
+body.legal-page {
+  height: auto !important;
+  min-height: 100dvh;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overscroll-behavior: auto;
+}
+
+body.legal-page {
+  display: block !important;
+}
+
+@media (max-width: 768px) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+/* Locked viewport shell — one scroll region inside via .app-scroll */
+.app-shell {
+  height: 100dvh;
+  height: var(--app-height, 100dvh);
+  max-height: 100dvh;
+  max-height: var(--app-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+  overflow-x: hidden;
+}
+
+.app-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-scroll-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.font-everbond-script,
+.font-amoura-editorial {
+  font-family: var(--font-amoura-display), Georgia, serif;
+  font-style: italic;
+}
+
+.glass-morphism {
+  background: rgba(24, 17, 13, 0.42);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(251, 248, 243, 0.16);
+}
+
+.tracking-premium {
+  letter-spacing: 0.05em;
+}
+
+.tracking-headline {
+  letter-spacing: -0.02em;
+}
+
+/* Hidden scrollbars — scrolling still works */
+:root {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.app-scroll,
+.app-scroll-x {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-scroll::-webkit-scrollbar,
+.app-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbars completely utility */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Legacy alias — scrollbars stay hidden */
+.thin-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Setup forms — thin vertical scrollbar, always visible */
+.visible-scrollbar {
+  overflow-x: hidden !important;
+  overflow-y: scroll !important;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--primary-rose) var(--surface-alt) !important;
+  -ms-overflow-style: scrollbar !important;
+}
+
+.visible-scrollbar::-webkit-scrollbar {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block !important;
+  width: 6px !important;
+  background: var(--surface-alt) !important;
+}
+
+.visible-scrollbar::-webkit-scrollbar:horizontal {
+  display: none !important;
+  height: 0 !important;
+}
+
+.visible-scrollbar::-webkit-scrollbar-track:vertical {
+  background: var(--surface-alt) !important;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--outline);
+}
+
+.visible-scrollbar::-webkit-scrollbar-thumb:vertical {
+  border: 1px solid var(--surface-alt);
+  border-radius: 9999px;
+  background: var(--primary-rose) !important;
+  min-height: 48px;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.visible-scrollbar::-webkit-scrollbar-thumb:vertical:hover {
+  background: var(--brand-clay) !important;
+}
+
+.app-scroll.visible-scrollbar {
+  overflow-x: hidden !important;
+  overflow-y: scroll !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--primary-rose) var(--surface-alt) !important;
+  -ms-overflow-style: scrollbar !important;
+}
+
+.app-scroll.visible-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  width: 6px !important;
+  background: var(--surface-alt) !important;
+}
+
+.app-scroll.visible-scrollbar::-webkit-scrollbar:horizontal {
+  display: none !important;
+  height: 0 !important;
+}
+
+/* ——— Sonner toasts (Duple Match Warm Linen & Espresso theme) ——— */
+[data-sonner-toaster][data-sonner-theme="light"],
+[data-sonner-toaster][data-sonner-theme="dark"] {
+  --width: min(420px, calc(100vw - 2rem));
+  font-family: var(--font-amoura-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --normal-bg: var(--surface);
+  --normal-border: var(--outline);
+  --normal-text: var(--text-primary);
+
+  --success-bg: #F0F6F1;
+  --success-border: rgba(45, 122, 79, 0.35);
+  --success-text: var(--text-primary);
+
+  --error-bg: #FCF0EC;
+  --error-border: rgba(194, 89, 63, 0.42);
+  --error-text: var(--text-primary);
+
+  --info-bg: var(--surface);
+  --info-border: var(--outline);
+  --info-text: var(--text-primary);
+
+  --warning-bg: #FBF4E6;
+  --warning-border: rgba(221, 161, 94, 0.5);
+  --warning-text: var(--text-primary);
+}
+
+[data-sonner-toast][data-styled="true"] {
+  border-radius: 1rem;
+  font-family: var(--font-amoura-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-sonner-toast][data-styled="true"] [data-title] {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+[data-sonner-toast][data-styled="true"] [data-description] {
+  color: var(--text-secondary);
+}
+
+[data-rich-colors="true"][data-sonner-toast][data-type="success"] [data-title],
+[data-rich-colors="true"][data-sonner-toast][data-type="error"] [data-title] {
+  color: var(--text-primary);
+}
+
+[data-rich-colors="true"][data-sonner-toast][data-type="success"] [data-description],
+[data-rich-colors="true"][data-sonner-toast][data-type="error"] [data-description] {
+  color: var(--text-secondary);
+}
+
+[data-sonner-toast][data-styled="true"] [data-close-button] {
+  display: none !important;
+}
+
+[data-rich-colors="true"][data-sonner-toast][data-type="success"] [data-icon] svg {
+  color: #2D7A4F;
+}
+
+[data-rich-colors="true"][data-sonner-toast][data-type="error"] [data-icon] svg {
+  color: var(--primary-rose);
+}
+
+[data-sonner-toast][data-styled="true"] [data-button] {
+  background: var(--primary-rose);
+  color: #FFFDF9;
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+[data-sonner-toast][data-styled="true"] [data-button]:hover {
+  opacity: 0.92;
+}
+
+/* react-phone-number-input — Duple Match auth styling */
+.phone-number-field {
+  --PhoneInputCountryFlag-height: 1.125rem;
+  --PhoneInputCountryFlag-aspectRatio: 1.5;
+}
+
+@media (min-width: 768px) {
+  .phone-number-field {
+    --PhoneInputCountryFlag-height: 1.25rem;
+  }
+}
+
+.phone-number-field .PhoneInput {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 50px;
+  width: 100%;
+  border-radius: 9999px;
+  border: 1px solid var(--outline);
+  background: transparent;
+  padding: 0 2.75rem 0 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+@media (min-width: 768px) {
+  .phone-number-field .PhoneInput {
+    height: 58px;
+    padding: 0 3rem 0 1.25rem;
+    gap: 0.625rem;
+  }
+}
+
+.phone-number-field .PhoneInput:focus-within {
+  border-color: rgb(194 89 63 / 0.55);
+  box-shadow: 0 0 0 4px rgb(194 89 63 / 0.12);
+}
+
+.phone-number-field--error .PhoneInput {
+  border-color: rgb(194 89 63);
+  background: rgb(252 240 236);
+  box-shadow: 0 0 0 4px rgb(194 89 63 / 0.12);
+}
+
+.phone-number-field--success .PhoneInput {
+  border-color: rgb(45 122 79);
+  background: rgb(240 246 241 / 0.55);
+  box-shadow: 0 0 0 4px rgb(45 122 79 / 0.12);
+}
+
+.phone-number-field .PhoneInputCountry {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 0.35rem 0 0;
+}
+
+.phone-number-field .PhoneInputCountrySelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.phone-number-field .PhoneInputCountryIcon {
+  width: calc(var(--PhoneInputCountryFlag-height) * var(--PhoneInputCountryFlag-aspectRatio));
+  height: var(--PhoneInputCountryFlag-height);
+  border-radius: 3px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgb(34 24 20 / 0.1);
+}
+
+.phone-number-field .PhoneInputCountryIcon--border {
+  box-shadow: 0 0 0 1px rgb(34 24 20 / 0.1);
+  background-color: transparent;
+}
+
+.phone-number-field .PhoneInputCountryIconImg,
+.phone-number-field .PhoneInputCountryIcon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.phone-number-field .PhoneInputCountrySelectArrow {
+  width: 0.35rem;
+  height: 0.35rem;
+  margin-left: 0.35rem;
+  opacity: 0.55;
+  border-color: var(--text-secondary);
+}
+
+.phone-number-field .PhoneInputInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  outline: none;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .phone-number-field .PhoneInputInput {
+    font-size: 1rem;
+  }
+}
+
+.phone-number-field .PhoneInputInput::placeholder {
+  color: rgb(107 91 81 / 0.55);
+  font-weight: 600;
+}
+
+/* Driver.js guided tour — Duple Match theme */
+.driver-popover {
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--outline) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 18px 40px rgba(34, 24, 20, 0.16) !important;
+  max-width: 320px !important;
+  font-family: var(--font-amoura-sans), system-ui, sans-serif !important;
+}
+
+.driver-popover-title {
+  font-family: var(--font-amoura-display), Georgia, serif !important;
+  font-size: 1.08rem !important;
+  font-weight: 600 !important;
+  color: var(--text-primary) !important;
+}
+
+.driver-popover-description {
+  font-size: 0.8125rem !important;
+  line-height: 1.48 !important;
+  color: var(--text-secondary) !important;
+}
+
+.driver-popover-progress-text {
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  color: var(--text-secondary) !important;
+}
+
+.driver-popover-next-btn,
+.driver-popover-done-btn {
+  background: var(--brand-gradient) !important;
+  color: #FFFDF9 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+  padding: 0.45rem 0.95rem !important;
+}
+
+.driver-popover-prev-btn,
+.driver-popover-close-btn {
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  color: var(--text-secondary) !important;
+  text-shadow: none !important;
+}
+
+.driver-popover-next-btn:hover,
+.driver-popover-done-btn:hover {
+  opacity: 0.92;
+}
+
+/* ——— Support page form inputs ——— */
+.support-input {
+  width: 100%;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  padding: 0 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.support-input:focus {
+  border-color: color-mix(in srgb, var(--primary-rose) 55%, var(--outline));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-rose) 14%, transparent);
+}
+.support-input::placeholder {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.support-page {
+  font-family: var(--font-amoura-manrope), var(--font-amoura-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+html.support-page {
+  overflow-y: scroll !important;
+}
+
+html.support-page::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+}
+
+html.support-page::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--outline);
+}
+
+body.support-page {
+  overflow: visible !important;
+}
+
+.StripeElement {
+  width: 100%;
+}
