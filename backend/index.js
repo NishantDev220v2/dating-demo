@@ -95,6 +95,25 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 // Public demo (DEMO_MODE="true"): one-click sessions, chat stand-in, and the features it switches off.
 const demo = require("./src/demo");
 const { isAuthenticated } = require("./src/middleware/authMiddleware");
+
+let readyPromise;
+const ensureReady = () => {
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      await connectDB();
+      await demo.startDemo();
+    })();
+  }
+  return readyPromise;
+};
+
+if (process.env.VERCEL) {
+  app.use(async (_req, _res, next) => {
+    await ensureReady();
+    next();
+  });
+}
+
 app.use("/api/v1", demo.demoGuard);
 app.use("/api/v1/demo", demo.demoRouter(isAuthenticated));
 app.use("/api/v1", routes);
@@ -163,7 +182,9 @@ process.on("uncaughtException", (err) => {
 });
 
 // Start server
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
 
 // For testing purposes
 module.exports = app;

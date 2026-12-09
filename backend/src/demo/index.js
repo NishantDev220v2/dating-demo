@@ -45,7 +45,10 @@ const point = (place, jitter = 0) => {
 };
 
 async function ensureReference() {
-  const adminRole = await Role.findOne({ name: "Admin" });
+  let adminRole = await Role.findOne({ name: "Admin" });
+  if (!adminRole) adminRole = await Role.create({ name: "Admin" });
+  const customerRole = await Role.findOne({ name: "Customer" });
+  if (!customerRole) await Role.create({ name: "Customer" });
   let owner = await User.findOne({ email: `owner@${PERSONA_DOMAIN}` });
   if (!owner) {
     owner = await User.create({
@@ -286,12 +289,14 @@ async function startDemo() {
     const { genders, app } = await ensureReference();
     demoRefs = { genders, app, personas: await ensurePersonas(genders) };
     await ensureEvents(app._id);
-    startAutoReplies();
-    await cleanupSandboxes();
-    setInterval(() => {
-      cleanupSandboxes().catch((e) => console.error("[demo] cleanup failed", e.message));
-      ensureEvents(app._id).catch((e) => console.error("[demo] events failed", e.message));
-    }, 10 * 60000).unref();
+    if (!process.env.VERCEL) {
+      startAutoReplies();
+      await cleanupSandboxes();
+      setInterval(() => {
+        cleanupSandboxes().catch((e) => console.error("[demo] cleanup failed", e.message));
+        ensureEvents(app._id).catch((e) => console.error("[demo] events failed", e.message));
+      }, 10 * 60000).unref();
+    }
     console.log(`[demo] Demo mode on: ${PERSONAS.length} made-up members, sandboxes last ${sandboxHours()} h`);
   } catch (e) {
     console.error("[demo] setup failed", e);
